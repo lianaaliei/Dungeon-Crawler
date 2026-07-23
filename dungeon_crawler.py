@@ -81,3 +81,46 @@ def generate_dungeon(depth):
                 carve_v(grid, prev_y, new_y, prev_x)
                 carve_h(grid, prev_x, new_x, new_y)
         rooms.append(new_room)
+
+    return grid, rooms
+
+
+def carve_h(grid, x1, x2, y):
+    for x in range(min(x1, x2), max(x1, x2) + 1):
+        grid[y][x] = True
+
+
+def carve_v(grid, y1, y2, x):
+    for y in range(min(y1, y2), max(y1, y2) + 1):
+        grid[y][x] = True
+
+
+class Entity:
+    def __init__(self, x, y, hp, dmg, color, kind):
+        self.x, self.y = x, y
+        self.hp, self.max_hp = hp, hp
+        self.dmg = dmg
+        self.color = color
+        self.kind = kind
+        self.flash = 0
+
+    def alive(self):
+        return self.hp > 0
+
+
+class Item:
+    def __init__(self, x, y, kind):
+        self.x, self.y, self.kind = x, y, kind
+
+
+class Particle:
+    def __init__(self, x, y, color, text=None):
+        self.x, self.y = x * TILE + TILE // 2, y * TILE + TILE // 2 + HUD_H
+        self.color = color
+        self.life = 30
+        self.text = text
+        self.vy = -1.2
+
+    def update(self):
+        self.y += self.vy
+        self.life -= 1
