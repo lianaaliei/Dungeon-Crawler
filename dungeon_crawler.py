@@ -42,3 +42,42 @@ class Room:
     @property
     def rect(self):
         return pygame.Rect(self.x, self.y, self.w, self.h)
+
+    def center(self):
+        return (self.x + self.w // 2, self.y + self.h // 2)
+
+    def contains(self, x, y):
+        return self.x <= x < self.x + self.w and self.y <= y < self.y + self.h
+
+    def intersects(self, other, pad=1):
+        return self.rect.inflate(pad * 2, pad * 2).colliderect(other.rect)
+
+
+def generate_dungeon(depth):
+    grid = [[False] * GRID_W for _ in range(GRID_H)]
+    rooms = []
+    attempts = 0
+    target_rooms = 6 + min(depth, 5)
+
+    while len(rooms) < target_rooms and attempts < 200:
+        attempts += 1
+        w = random.randint(3, 6)
+        h = random.randint(3, 5)
+        x = random.randint(1, GRID_W - w - 2)
+        y = random.randint(1, GRID_H - h - 2)
+        new_room = Room(x, y, w, h)
+        if any(new_room.intersects(r) for r in rooms):
+            continue
+        for ry in range(y, y + h):
+            for rx in range(x, x + w):
+                grid[ry][rx] = True
+        if rooms:
+            prev_x, prev_y = rooms[-1].center()
+            new_x, new_y = new_room.center()
+            if random.random() < 0.5:
+                carve_h(grid, prev_x, new_x, prev_y)
+                carve_v(grid, prev_y, new_y, new_x)
+            else:
+                carve_v(grid, prev_y, new_y, prev_x)
+                carve_h(grid, prev_x, new_x, new_y)
+        rooms.append(new_room)
