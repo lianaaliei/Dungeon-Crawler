@@ -124,3 +124,48 @@ class Particle:
     def update(self):
         self.y += self.vy
         self.life -= 1
+
+    def draw(self):
+        if self.text:
+            surf = small_font.render(self.text, True, self.color)
+            screen.blit(surf, (self.x - surf.get_width() // 2, int(self.y)))
+        else:
+            alpha_size = max(1, self.life // 5)
+            pygame.draw.circle(screen, self.color, (int(self.x), int(self.y)), alpha_size)
+
+
+class Game:
+    def __init__(self):
+        self.depth = 1
+        self.player_hp = 20
+        self.player_max_hp = 20
+        self.player_dmg = 4
+        self.gold = 0
+        self.particles = []
+        self.new_level(first=True)
+
+    def new_level(self, first=False):
+        self.depth += 0 if first else 1
+        self.grid, self.rooms = generate_dungeon(self.depth)
+        px, py = self.rooms[0].center()
+        self.px, self.py = px, py
+        sx, sy = self.rooms[-1].center()
+        self.stairs = (sx, sy)
+        self.visited = set()
+        self.enemies = []
+        self.items = []
+
+        for i, room in enumerate(self.rooms[1:], start=1):
+            if random.random() < 0.75:
+                n_enemies = random.randint(1, 1 + self.depth // 3)
+                for _ in range(n_enemies):
+                    ex = random.randint(room.x, room.x + room.w - 1)
+                    ey = random.randint(room.y, room.y + room.h - 1)
+                    if (ex, ey) == self.stairs:
+                        continue
+                    tough = random.random() < min(0.15 + self.depth * 0.05, 0.6)
+                    if tough:
+                        e = Entity(ex, ey, 8 + self.depth, 3 + self.depth // 2, ORC_COLOR, "orc")
+                    else:
+                        e = Entity(ex, ey, 4 + self.depth // 2, 2, GOBLIN_COLOR, "goblin")
+                    self.enemies.append(e)
