@@ -169,3 +169,43 @@ class Game:
                     else:
                         e = Entity(ex, ey, 4 + self.depth // 2, 2, GOBLIN_COLOR, "goblin")
                     self.enemies.append(e)
+
+            if random.random() < 0.55:
+                ix = random.randint(room.x, room.x + room.w - 1)
+                iy = random.randint(room.y, room.y + room.h - 1)
+                kind = random.choice(["gold", "gold", "potion", "weapon"])
+                self.items.append(Item(ix, iy, kind))
+
+        self.particles.append(Particle(self.px, self.py, STAIRS_COLOR, f"Depth {self.depth}"))
+
+    def room_at(self, x, y):
+        for r in self.rooms:
+            if r.contains(x, y):
+                return r
+        return None
+
+    def is_floor(self, x, y):
+        if 0 <= y < GRID_H and 0 <= x < GRID_W:
+            return self.grid[y][x]
+        return False
+
+    def enemy_at(self, x, y):
+        for e in self.enemies:
+            if e.x == x and e.y == y and e.alive():
+                return e
+        return None
+
+    def try_move_player(self, dx, dy):
+        nx, ny = self.px + dx, self.py + dy
+        target = self.enemy_at(nx, ny)
+        if target:
+            self.attack(target)
+            self.enemy_turn()
+            return
+        if self.is_floor(nx, ny):
+            self.px, self.py = nx, ny
+            self.check_pickup()
+            if (self.px, self.py) == self.stairs:
+                self.new_level()
+                return
+            self.enemy_turn()
