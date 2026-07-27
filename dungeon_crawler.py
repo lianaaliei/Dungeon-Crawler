@@ -248,3 +248,46 @@ class Game:
                 nx, ny = e.x + mdx, e.y + mdy
                 if self.is_floor(nx, ny) and not self.enemy_at(nx, ny):
                     e.x, e.y = nx, ny
+
+    def check_pickup(self):
+        for item in self.items[:]:
+            if item.x == self.px and item.y == self.py:
+                if item.kind == "gold":
+                    amt = random.randint(5, 15)
+                    self.gold += amt
+                    self.particles.append(Particle(self.px, self.py, GOLD_COLOR, f"+{amt} Gold"))
+                elif item.kind == "potion":
+                    heal = 8
+                    self.player_hp = min(self.player_max_hp, self.player_hp + heal)
+                    self.particles.append(Particle(self.px, self.py, POTION_COLOR, f"+{heal} Health"))
+                elif item.kind == "weapon":
+                    self.player_dmg += 2
+                    self.particles.append(Particle(self.px, self.py, WEAPON_COLOR, "Sword Power!"))
+                self.items.remove(item)
+
+    def visible_now(self, x, y):
+        room = self.room_at(self.px, self.py)
+        if room and room.contains(x, y):
+            return True
+        return abs(x - self.px) <= 2 and abs(y - self.py) <= 2
+
+    def update_particles(self):
+        for p in self.particles[:]:
+            p.update()
+            if p.life <= 0:
+                self.particles.remove(p)
+
+    def draw(self):
+        screen.fill(BLACK)
+        for y in range(GRID_H):
+            for x in range(GRID_W):
+                if not self.grid[y][x]:
+                    continue
+                visible = self.visible_now(x, y)
+                if visible:
+                    self.visited.add((x, y))
+                if (x, y) in self.visited:
+                    color = FLOOR_LIT if visible else FLOOR_DIM
+                    rect = pygame.Rect(x * TILE, y * TILE + HUD_H, TILE, TILE)
+                    pygame.draw.rect(screen, color, rect)
+                    pygame.draw.rect(screen, BLACK, rect, width=1)
