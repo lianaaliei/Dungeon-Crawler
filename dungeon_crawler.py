@@ -209,3 +209,42 @@ class Game:
                 self.new_level()
                 return
             self.enemy_turn()
+
+    def attack(self, target):
+        target.hp -= self.player_dmg
+        target.flash = 6
+        self.particles.append(Particle(target.x, target.y, WHITE, f"-{self.player_dmg}"))
+        if target.hp <= 0:
+            self.gold += random.randint(2, 6)
+            self.particles.append(Particle(target.x, target.y, GOLD_COLOR, "Gold!"))
+
+    def enemy_turn(self):
+        self.enemies = [e for e in self.enemies if e.alive()]
+        for e in self.enemies:
+            if e.flash > 0:
+                e.flash -= 1
+            dist = abs(e.x - self.px) + abs(e.y - self.py)
+            if dist == 1:
+                self.player_hp -= e.dmg
+                self.particles.append(Particle(self.px, self.py, RED, f"-{e.dmg}"))
+                continue
+            if dist <= 6:
+                dx = (self.px > e.x) - (self.px < e.x) * -1
+                dx = 1 if self.px > e.x else (-1 if self.px < e.x else 0)
+                dy = 1 if self.py > e.y else (-1 if self.py < e.y else 0)
+                options = []
+                if dx != 0:
+                    options.append((dx, 0))
+                if dy != 0:
+                    options.append((0, dy))
+                random.shuffle(options)
+                for mdx, mdy in options:
+                    nx, ny = e.x + mdx, e.y + mdy
+                    if self.is_floor(nx, ny) and not self.enemy_at(nx, ny) and (nx, ny) != (self.px, self.py):
+                        e.x, e.y = nx, ny
+                        break
+            elif random.random() < 0.3:
+                mdx, mdy = random.choice([(1, 0), (-1, 0), (0, 1), (0, -1)])
+                nx, ny = e.x + mdx, e.y + mdy
+                if self.is_floor(nx, ny) and not self.enemy_at(nx, ny):
+                    e.x, e.y = nx, ny
