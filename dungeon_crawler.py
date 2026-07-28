@@ -291,3 +291,42 @@ class Game:
                     rect = pygame.Rect(x * TILE, y * TILE + HUD_H, TILE, TILE)
                     pygame.draw.rect(screen, color, rect)
                     pygame.draw.rect(screen, BLACK, rect, width=1)
+
+        if (self.stairs) in self.visited:
+            sx, sy = self.stairs
+            rect = pygame.Rect(sx * TILE, sy * TILE + HUD_H, TILE, TILE)
+            pygame.draw.rect(screen, STAIRS_COLOR, rect.inflate(-10, -10), border_radius=6)
+
+        for item in self.items:
+            if (item.x, item.y) in self.visited:
+                cx = item.x * TILE + TILE // 2
+                cy = item.y * TILE + TILE // 2 + HUD_H
+                color = {"gold": GOLD_COLOR, "potion": POTION_COLOR, "weapon": WEAPON_COLOR}[item.kind]
+                pygame.draw.circle(screen, color, (cx, cy), 8)
+
+        for e in self.enemies:
+            if self.visible_now(e.x, e.y):
+                cx = e.x * TILE + TILE // 2
+                cy = e.y * TILE + TILE // 2 + HUD_H
+                color = WHITE if e.flash > 0 else e.color
+                pygame.draw.circle(screen, color, (cx, cy), 12)
+                pygame.draw.circle(screen, BLACK, (cx, cy), 12, width=2)
+                bar_w = 20
+                ratio = max(0, e.hp / e.max_hp)
+                pygame.draw.rect(screen, (60, 20, 20), (cx - bar_w // 2, cy - 20, bar_w, 4))
+                pygame.draw.rect(screen, GREEN, (cx - bar_w // 2, cy - 20, bar_w * ratio, 4))
+
+        pcx = self.px * TILE + TILE // 2
+        pcy = self.py * TILE + TILE // 2 + HUD_H
+        pygame.draw.circle(screen, PLAYER_COLOR, (pcx, pcy), 13)
+        pygame.draw.circle(screen, WHITE, (pcx, pcy), 13, width=2)
+
+        for p in self.particles:
+            p.draw()
+
+        pygame.draw.rect(screen, DARK, (0, 0, WIDTH, HUD_H))
+        hp_ratio = max(0, self.player_hp / self.player_max_hp)
+        pygame.draw.rect(screen, (60, 20, 20), (12, 14, 160, 20), border_radius=4)
+        pygame.draw.rect(screen, RED, (12, 14, 160 * hp_ratio, 20), border_radius=4)
+        hp_text = small_font.render(f"{max(0,self.player_hp)}/{self.player_max_hp}", True, WHITE)
+        screen.blit(hp_text, (18, 17))
