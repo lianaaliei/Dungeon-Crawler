@@ -330,3 +330,46 @@ class Game:
         pygame.draw.rect(screen, RED, (12, 14, 160 * hp_ratio, 20), border_radius=4)
         hp_text = small_font.render(f"{max(0,self.player_hp)}/{self.player_max_hp}", True, WHITE)
         screen.blit(hp_text, (18, 17))
+
+        info = font.render(f"⚔ {self.player_dmg}   💰 {self.gold}   Depth: {self.depth}", True, WHITE)
+        screen.blit(info, (190, 14))
+
+
+def show_text_center(text, font_obj, color, y_offset=0):
+    surf = font_obj.render(text, True, color)
+    rect = surf.get_rect(center=(WIDTH // 2, HEIGHT // 2 + y_offset))
+    screen.blit(surf, rect)
+
+
+def start_screen():
+    while True:
+        screen.fill(BLACK)
+        show_text_center("Dark Dungeon 🏰", big_font, PLAYER_COLOR, -100)
+        show_text_center("Move with the Arrow Keys or WASD.", font, WHITE, -30)
+        show_text_center("Move toward an enemy to attack it.", font, WHITE, 0)
+        show_text_center("Find the golden stairs to go deeper.", font, GOLD_COLOR, 30)
+        show_text_center("The deeper you go, the harder it gets!", font, RED, 60)
+        show_text_center("Press Space to Start", font, GREEN, 110)
+        pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit(); sys.exit()
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                return
+        clock.tick(30)
+
+
+def game_over_screen(game):
+    while True:
+        screen.fill(BLACK)
+        show_text_center("You Died!☠️", big_font, RED, -60)
+        show_text_center(f"Depth Reached: {game.depth}", font, WHITE, 0)
+        show_text_center(f"Collected Gold: {game.gold}", font, GOLD_COLOR, 32)
+        show_text_center("Press Space to Start Over", font, GREEN, 80)
+        pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit(); sys.exit()
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                return
+        clock.tick(30)
