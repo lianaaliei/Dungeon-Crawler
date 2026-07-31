@@ -373,3 +373,41 @@ def game_over_screen(game):
             if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
                 return
         clock.tick(30)
+
+
+def main():
+    start_screen()
+    while True:
+        game = Game()
+        running = True
+        while running:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit(); sys.exit()
+                if event.type == pygame.KEYDOWN:
+                    dx = dy = 0
+                    if event.key in (pygame.K_LEFT, pygame.K_a):
+                        dx = -1
+                    elif event.key in (pygame.K_RIGHT, pygame.K_d):
+                        dx = 1
+                    elif event.key in (pygame.K_UP, pygame.K_w):
+                        dy = -1
+                    elif event.key in (pygame.K_DOWN, pygame.K_s):
+                        dy = 1
+                    elif event.key == pygame.K_ESCAPE:
+                        pygame.quit(); sys.exit()
+                    if dx != 0 or dy != 0:
+                        game.try_move_player(dx, dy)
+                        if game.player_hp <= 0:
+                            running = False
+
+            game.update_particles()
+            game.draw()
+            pygame.display.flip()
+            clock.tick(60)
+
+        game_over_screen(game)
+
+
+if __name__ == "__main__":
+    main()
